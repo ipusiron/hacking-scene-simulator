@@ -8,6 +8,7 @@ let isFullscreen = false;
 let timeLimit = 0;
 let timeRemaining = 0;
 let timerInterval = null;
+let timerEndsAt = null;
 let soundEnabled = false;
 let audioContext = null;
 
@@ -73,16 +74,11 @@ function startScene(sceneType) {
     
     // タイマー表示
     if (timeLimit > 0) {
+        timerEndsAt = Date.now() + timeLimit * 1000;
         timeRemaining = timeLimit;
         document.getElementById('timerDisplay').classList.add('is-visible');
         updateTimerDisplay();
-        timerInterval = setInterval(() => {
-            timeRemaining--;
-            updateTimerDisplay();
-            if (timeRemaining <= 0) {
-                stopScene();
-            }
-        }, 1000);
+        timerInterval = setInterval(updateCountdown, 1000);
     }
     
     // フルスクリーンにする
@@ -108,6 +104,16 @@ function startScene(sceneType) {
 function updateTimerDisplay() {
     const display = document.getElementById('timerDisplay');
     display.textContent = I18n.t('timer.remaining', { time: Scenes.formatTimer(timeRemaining) });
+}
+
+/** コールバックの回数ではなく、終了時刻までの残り時間を表示する。 */
+function updateCountdown() {
+    if (!currentScene || timerEndsAt === null) return;
+    // 壁時計を使い、非表示・処理の遅延・スリープ中も経過時間に含める。
+    // システム時計を変更すると、残り時間もその変更の影響を受ける。
+    timeRemaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+    updateTimerDisplay();
+    if (timeRemaining === 0) stopScene();
 }
 
 /** 5種類のログ画面を共通処理で再生する。待ち時間は各行で再評価する。 */
@@ -296,6 +302,7 @@ function clearSceneTimers() {
     restartTimeout = null;
     resizeTimeout = null;
     timerInterval = null;
+    timerEndsAt = null;
     matrixFrame = null;
     document.getElementById('timerDisplay').classList.remove('is-visible');
 }
@@ -313,6 +320,12 @@ function stopScene() {
     document.getElementById('sceneSelector').style.display = 'flex';
     document.body.classList.remove('is-playing');
 }
+
+// バックグラウンド抑制やページの復元から戻ったら、次のintervalを待たずに再評価する。
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') updateCountdown();
+});
+window.addEventListener('pageshow', updateCountdown);
 
 // キーボードイベント
 document.addEventListener('keydown', function(e) {
@@ -418,7 +431,7 @@ function updateExitHint() {
     シーンに流れる行は英字の演出なので、再生中に言語を変えても消さない。 */
 function refreshDynamicText() {
     updateExitHint();
-    if (currentScene && timeLimit > 0) updateTimerDisplay();
+    updateCountdown();
 }
 
 // 初期化時に言語とヒントテキストを設定

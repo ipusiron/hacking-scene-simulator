@@ -92,7 +92,7 @@ test('README.en.md is English prose that still names every scene and both langua
 });
 
 test('both READMEs describe the same stored value and the same file count', () => {
-    for (const [name, text, phrase] of [['README.md', readme, '8ファイル'], ['README.en.md', english, 'eight test files']]) {
+    for (const [name, text, phrase] of [['README.md', readme, '9ファイル'], ['README.en.md', english, 'nine test files']]) {
         assert.ok(text.includes('hacking-scene-simulator-language'), name);
         assert.ok(text.includes(phrase), name + ': ' + phrase);
         // The old claim that nothing at all is stored would now be false.
