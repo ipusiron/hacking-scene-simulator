@@ -20,7 +20,7 @@ This is a **Hacking Scene Simulator** - a web application that creates realistic
 - i18n.js: Japanese and English dictionaries, data-i18n application and the stored choice
 - scenes.js: SCENES, SCENE_LINES, METASPLOIT_ARTS, METASPLOIT_TAIL and pure functions
 - assets/: five viewport screenshots; ss.png remains as an unused historical image
-- test/: scenes, scene-data, playback, html, contrast, readme, i18n and format tests
+- test/: scenes, scene-data, playback, timer, html, contrast, readme, i18n and format tests
 - package.json: dependency-free npm test command
 - .github/workflows/test.yml: Test workflow on push and pull_request, Node 22
 - README.md / README.en.md: Japanese and English documentation, cross-linked at the top
@@ -67,6 +67,11 @@ This is a **Hacking Scene Simulator** - a web application that creates realistic
 - clearSceneTimers() / stopScene(): release all timeouts, interval and animation frame
 - enterFullscreen() / exitFullscreen(): standard and WebKit APIs with rejection handling
 - updateTimerDisplay() / updateExitHint(): wording comes from I18n.t, not from literals
+- updateCountdown(): derive remaining seconds from a Date.now() deadline, round up and clamp at zero.
+  Background delays and device sleep count toward the limit; system-clock changes affect it too.
+  visibilitychange (visible) and pageshow check immediately. Cleanup clears the deadline; selecting
+  a scene starts a fresh limit. Log loops, resize and language redraws never reset the deadline.
+  Timer tests simulate callback delays; they are not evidence of a physical device sleep test.
 - refreshDynamicText(): redraws the exit hint and the timer on languagechange, because those two
   are written by script.js rather than by data-i18n. Playback itself is untouched, so switching
   language mid-scene never clears the screen

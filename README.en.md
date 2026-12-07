@@ -149,6 +149,8 @@ What the toggle covers is the interface: the selection screen, the settings, the
 - **Sound effects**: on or off
 - **Language**: Japanese or English. `?lang` wins, then the remembered choice, then the browser's own language.
 
+The time limit counts elapsed time since playback started, including time spent in another tab or while the device sleeps. If the deadline has passed when processing resumes, playback ends. Selecting a scene after stopping starts a new session with the chosen time limit. Changing the device clock also affects the remaining time.
+
 ### Ways out
 
 - **Esc**: stops the simulation
@@ -188,6 +190,7 @@ General uses
 - **Line feed**: a recursive `setTimeout` recomputes the delay for every line. The Metasploit banner is rendered in one go, both on the first pass and on every loop.
 - **Matrix drawing**: `requestAnimationFrame`, with the fall halved under `prefers-reduced-motion`
 - **Cleanup**: stopping or switching releases every pending line, restart, timer, frame and resize callback
+- **Time limit**: a deadline based on `Date.now()`, with remaining seconds rounded up. Visibility return and page restoration also check the deadline; stopping clears it.
 - **Language switching**: `formatTimer` returns only `M:SS`, and the label word is attached at display time. The exit hint and the remaining time are redrawn on `languagechange`, so switching mid-playback never clears the screen.
 
 ## 🧪 Tests
@@ -198,9 +201,10 @@ With Node 22 or later, run the following. There are no dependencies and nothing 
 npm test
 ```
 
-`node --test` runs eight test files. GitHub Actions runs them on every push and pull request.
+`node --test` runs nine test files. GitHub Actions runs them on every push and pull request.
 
 - Colouring rules, timer formatting and per-line delays
+- Simulated-clock checks for delayed expiry, visibility return, a new session after stopping, unlimited playback, and keeping the deadline through language changes and log loops
 - The Metasploit banner burst, the per-line feed after it, the loop restart, and cancellation on stop or switch
 - Nmap port totals, host counts, service counts and elapsed times
 - Wireshark frame lengths, header lengths, timestamps and TCP options
@@ -259,10 +263,11 @@ hacking-scene-simulator/
 │   ├── screenshot3.png
 │   ├── screenshot4.png
 │   └── screenshot5.png
-├── test/                     # Eight dependency-free test files
+├── test/                     # Nine dependency-free test files
 │   ├── scenes.test.js
 │   ├── scene-data.test.js
 │   ├── playback.test.js
+│   ├── timer.test.js
 │   ├── html.test.js
 │   ├── contrast.test.js
 │   ├── readme.test.js
